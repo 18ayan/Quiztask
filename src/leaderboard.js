@@ -76,11 +76,11 @@ function readBoard() {
 }
 
 // Saves a finished game. The board keeps one entry per player: their best game.
-export function recordResult({ email, score, total, attempted, timeMs, now = Date.now() }) {
+export function recordResult({ email, score, total, attempted, timeMs, category = null, now = Date.now() }) {
   const key = normalizeEmail(email);
   const board = readBoard();
   const previous = board.find((entry) => entry.email === key) || null;
-  const game = { email: key, name: displayName(key), score, total, attempted, timeMs, finishedAt: now };
+  const game = { email: key, name: displayName(key), score, total, attempted, timeMs, category, finishedAt: now };
   const personalBest = !previous || compareResults(game, previous) < 0;
   const entry = { ...(personalBest ? game : previous), games: ((previous && previous.games) || 0) + 1 };
   write(BOARD_KEY, [...board.filter((other) => other.email !== key), entry]);

@@ -4,8 +4,8 @@ import { MemoryRouter } from "react-router-dom";
 import Result from "./Result";
 import { recordResult, setPlayerEmail } from "../leaderboard";
 
-const game = (email, score, attempted = 15, timeMs = 60000) =>
-  recordResult({ email, score, total: 15, attempted, timeMs, now: score });
+const game = (email, score, attempted = 15, timeMs = 60000, category = null) =>
+  recordResult({ email, score, total: 15, attempted, timeMs, category, now: score });
 
 const renderResult = () =>
   render(
@@ -24,10 +24,11 @@ test("shows the score, the breakdown and the player's rank", () => {
   game("zed@x.io", 14);
   game("amy@x.io", 8);
   setPlayerEmail("me@x.io");
-  game("me@x.io", 11, 13, 125000);
+  game("me@x.io", 11, 13, 125000, "History");
 
   renderResult();
 
+  expect(screen.getByTestId("area")).toHaveTextContent("Area: History");
   expect(screen.getByTestId("score")).toHaveTextContent("11/15");
   expect(screen.getByText("73% correct")).toBeInTheDocument();
   expect(screen.getByTestId("rank")).toHaveTextContent("Rank #2 of 3 players");

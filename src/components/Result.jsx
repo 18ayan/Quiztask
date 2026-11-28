@@ -100,6 +100,11 @@ function Result() {
               {totalPlayers === 1 ? "player" : "players"}
             </p>
           )}
+          {result.category && (
+            <p className="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white" data-testid="area">
+              Area: {result.category}
+            </p>
+          )}
           {result.personalBest && result.previousBest !== null && (
             <p className="rounded-full bg-green-500/20 px-4 py-2 text-sm font-semibold text-green-300">
               New personal best

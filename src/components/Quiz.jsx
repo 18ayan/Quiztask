@@ -4,11 +4,14 @@ import axios from "axios";
 import Game from "../components/Game";
 import OverviewPanel from "./Overview";
 import { getPlayerEmail, recordResult } from "../leaderboard";
+import { ANY_CATEGORY, getCategory, questionsUrl } from "../categories";
 
 const QUIZ_SECONDS = 30 * 60;
 
 function Quiz() {
   const [questions, setQuestions] = useState([]);
+  const [category] = useState(getCategory);
+  const [loadError, setLoadError] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [showAnswers, setShowAnswers] = useState(false);
@@ -22,6 +25,7 @@ function Quiz() {
     finished.current = true;
     const result = recordResult({
       email: getPlayerEmail(),
+      category: category.label,
       score,
       total: questions.length,
       attempted: questions.filter((question) => question.attempted).length,
@@ -69,11 +73,13 @@ const handleQuestionSelect = (index) => {
 
 
   const loadQuestions = async () => {
+    setLoadError(false);
     try {
-      const response = await axios.get("https://opentdb.com/api.php?amount=15");
+      const response = await axios.get(questionsUrl(category));
       const data = response.data;
-  
-     setQuestions(data.results);
+      if (!data.results || data.results.length === 0) {
+        throw new Error("No questions returned");
+      }
      const questions = data.results.map((question) => ({
        ...question,
        answers: [question.correct_answer, ...question.incorrect_answers].sort(
@@ -87,6 +93,7 @@ const handleQuestionSelect = (index) => {
      console.log(questions);
     } catch (error) {
       console.log("Error loading questions:", error);
+      setLoadError(true);
     }
   };
 
@@ -164,7 +171,28 @@ const handleAnswer = (answer) => {
         </div>
     </div>
   ) : (
-    <h2 className="text-2xl text-white font-bold">Loading...</h2>
+    <div className="flex min-h-screen w-full flex-col items-center justify-center gap-5 bg-[#313131] p-6 text-center text-white">
+      {loadError ? (
+        <>
+          <h2 className="text-2xl font-bold">We couldn't load your questions</h2>
+          <p className="max-w-md text-white/80">
+            The question service may be busy. Wait a few seconds and try again, or pick another area.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <button onClick={loadQuestions} className="bg-[#FCC822] px-5 py-3 font-bold text-[#313131]">
+              Try again
+            </button>
+            <button onClick={() => navigate("/")} className="border-2 border-white/40 px-5 py-3 font-bold">
+              Choose another area
+            </button>
+          </div>
+        </>
+      ) : (
+        <h2 className="text-2xl font-bold">
+          Loading {category.id === ANY_CATEGORY.id ? "" : `${category.label} `}questions...
+        </h2>
+      )}
+    </div>
   );
 }
 
