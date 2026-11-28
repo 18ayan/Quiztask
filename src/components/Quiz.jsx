@@ -1,8 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Game from "../components/Game";
 import OverviewPanel from "./Overview";
+import { getPlayerEmail, recordResult } from "../leaderboard";
+
+const QUIZ_SECONDS = 30 * 60;
 
 function Quiz() {
   const [questions, setQuestions] = useState([]);
@@ -10,7 +13,27 @@ function Quiz() {
   const [score, setScore] = useState(0);
   const [showAnswers, setShowAnswers] = useState(false);
   const navigate = useNavigate();
-  const [timeLeft, setTimeLeft] = useState(30 * 60); // 30 minutes in seconds
+  const [timeLeft, setTimeLeft] = useState(QUIZ_SECONDS);
+  const startedAt = useRef(null);
+  const finished = useRef(false);
+
+  const finishQuiz = () => {
+    if (finished.current) return;
+    finished.current = true;
+    const result = recordResult({
+      email: getPlayerEmail(),
+      score,
+      total: questions.length,
+      attempted: questions.filter((question) => question.attempted).length,
+      timeMs: Math.min(Date.now() - startedAt.current, QUIZ_SECONDS * 1000),
+    });
+    navigate("/result", { replace: true, state: { result } });
+  };
+
+  useEffect(() => {
+    // Results are ranked per player, so a quiz needs a player.
+    if (!getPlayerEmail()) navigate("/", { replace: true });
+  }, []);
 
   useEffect(() => {
     const timerId = setInterval(() => {
@@ -21,8 +44,8 @@ function Quiz() {
   }, []);
 
   useEffect(() => {
-    if (timeLeft === 0) {
-      navigate("/results");
+    if (timeLeft <= 0 && questions.length > 0) {
+      finishQuiz();
     }
   }, [timeLeft]);
 
@@ -60,6 +83,7 @@ const handleQuestionSelect = (index) => {
        attempted: false,
      }));
      setQuestions(questions);
+     startedAt.current = Date.now();
      console.log(questions);
     } catch (error) {
       console.log("Error loading questions:", error);
@@ -67,6 +91,9 @@ const handleQuestionSelect = (index) => {
   };
 
 const handleAnswer = (answer) => {
+  // Only the first answer to a question counts.
+  if (questions[currentIndex].attempted) return;
+
   // Get the correct answer from the current question
   const correct_answer = questions[currentIndex].correct_answer;
 
@@ -87,6 +114,10 @@ const handleAnswer = (answer) => {
   );
 };
   const handleNextQuestion = () => {
+    if (currentIndex >= questions.length - 1) {
+      finishQuiz();
+      return;
+    }
     setShowAnswers(false);
     setCurrentIndex(currentIndex + 1);
      setQuestions(
@@ -103,26 +134,8 @@ const handleAnswer = (answer) => {
     
   };
 
-  const handleReturnHome = () => {
-    navigate("/");
-  };
-
   return questions.length > 0 ? (
     <div className="h-screen bg-[#313131] w-full flex justify-center items-center">
-      {currentIndex >= questions.length ? (
-        <div className="text-white text-center">
-          <h1 className="text-3xl md:text-5xl font-bold">
-            Game Ends! 🎊
-            <br /> Your score is: {score}/15!
-          </h1>
-          <button
-            className="mt-4 px-4 py-2 bg-[#FCC822] text-white font-bold rounded-lg"
-            onClick={handleReturnHome}
-          >
-            Return to Home
-          </button>
-        </div>
-      ) : (
         <div className="flex justify-between w-full h-full relative">
           <div className="absolute flex justify-center bottom-0 right-0  ">
             <div className="text-white flex flex-col  font-bold text-2xl p-20">
@@ -146,9 +159,9 @@ const handleAnswer = (answer) => {
             showAnswers={questions[currentIndex].attempted}
             handleNextQuestion={handleNextQuestion}
             handleAnswer={handleAnswer}
+            isLast={currentIndex === questions.length - 1}
           />
         </div>
-      )}
     </div>
   ) : (
     <h2 className="text-2xl text-white font-bold">Loading...</h2>

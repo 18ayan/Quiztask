@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 
-const Game = ({ data, showAnswers, handleNextQuestion, handleAnswer }) => {
+const Game = ({ data, showAnswers, handleNextQuestion, handleAnswer, isLast }) => {
   const { question, answers, correct_answer } = data;
   return (
     <div className="p-10 h-screen w-full bg-[#313131]">
@@ -53,7 +53,7 @@ const Game = ({ data, showAnswers, handleNextQuestion, handleAnswer }) => {
              
               className="h-8 md:h-12 font-bold w-[200px] mb-2 text-white font-poppins md:mb-0 rounded-full md:ml-6 bg-[#FCC822]"
               >
-              Next Question
+              {isLast ? "Finish Quiz" : "Next Question"}
               </button>
            
 

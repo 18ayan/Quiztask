@@ -21,6 +21,7 @@ Quiztask is a dynamic and interactive quiz application built with ReactJS, Tailw
 - **Question Navigation:** Easily navigate between different questions.
 - **Dynamic Questions:** Questions are fetched from the OpenDB API.
 - **Detailed Reports:** Comprehensive performance analysis at the end of the quiz.
+- **Results and Leaderboard:** After the quiz, see your score, your rank and the top 5 players. Scores are saved in the browser's local storage, so the leaderboard covers players who used the same browser.
 - **Responsive Design:** Optimized for various devices using TailwindCSS.
 
 ## Demo

@@ -1,13 +1,13 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { setPlayerEmail } from "../leaderboard";
 function Home() {
 
     const navigate = useNavigate();
 
     const handleSubmit = (event) => {
       event.preventDefault();
-      const email = event.target.value;
-      localStorage.setItem("userEmail", email);
+      setPlayerEmail(event.target.elements.email.value);
       navigate("/quiz");
     };
 
